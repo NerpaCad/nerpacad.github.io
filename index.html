@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NerpaCad — создай 3D-мультфильм и запрограммируй его героев</title>
-<meta name="description" content="NerpaCad — бесплатная программа для детей: блочное программирование героев и роботов в 3D-мире, 3D-моделирование деталей для печати и схемотехника Arduino. Работает без интернета.">
-<meta property="og:title" content="NerpaCad — создай 3D-мультфильм и запрограммируй его героев">
-<meta property="og:description" content="Построй мир, смоделируй детали и оживи всё блоками, как в Scratch. Бесплатно, для Windows и Linux.">
-<meta property="og:image" content="https://nerpacad.ru/video/hero-followcam.webp">
+<title>NerpaCad — от идеи до робота: проектируйте, программируйте и создавайте</title>
+<meta name="description" content="NerpaCad — бесплатная программа для изучения робототехники: 3D-моделирование для печати, программирование героев и роботов блоками в 3D-мире, симулятор Arduino. Работает без интернета.">
+<meta property="og:title" content="NerpaCad — от идеи до робота">
+<meta property="og:description" content="Полноценный CAD, симуляция робототехники и симулятор Arduino в одной бесплатной программе.">
+<meta property="og:image" content="https://nerpacad.ru/img/collage.webp">
 <meta property="og:url" content="https://nerpacad.ru/">
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
@@ -41,6 +41,7 @@
   img, video { display: block; max-width: 100%; height: auto; }
   a { color: var(--teal); }
   .wrap { width: min(var(--max), 100% - 32px); margin-inline: auto; }
+  .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
   /* header */
   header.top {
@@ -59,8 +60,7 @@
   .menu-btn { display: none; font: inherit; font-weight: 700; background: none; border: 2px solid var(--ink); color: var(--ink); border-radius: 10px; padding: 7px 14px; cursor: pointer; }
 
   /* hero */
-  .hero { padding: 56px 0 36px; }
-  .hero-grid { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; }
+  .hero { padding: 56px 0 32px; }
   .badge {
     display: inline-flex; align-items: center; gap: 8px;
     background: #FCEBD6; color: var(--orange-ink);
@@ -68,11 +68,12 @@
   }
   .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
   h1 {
-    font-size: clamp(34px, 5.2vw, 60px); line-height: 1.05; letter-spacing: -.025em;
-    margin: 18px 0 18px; max-width: 16ch;
+    font-size: clamp(34px, 5.4vw, 64px); line-height: 1.05; letter-spacing: -.025em;
+    margin: 18px 0 32px;
   }
   h1 em { font-style: normal; color: var(--teal); }
-  .lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink-soft); max-width: 44ch; margin: 0 0 28px; }
+  .hero-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: center; }
+  .lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink-soft); margin: 0 0 28px; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .btn {
     display: inline-flex; align-items: center; gap: 10px;
@@ -80,81 +81,112 @@
     text-decoration: none; border: 2px solid transparent; cursor: pointer;
   }
   .btn-primary { background: var(--ink); color: #fff; }
-  .btn-primary[aria-disabled="true"] { background: #2E4458; cursor: default; }
+  .btn-primary:hover { background: var(--teal-dark); }
   .btn-ghost { border-color: var(--ink); color: var(--ink); background: transparent; }
   .btn-ghost:hover { background: var(--ink); color: #fff; }
   .os { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .collage img { width: 100%; }
 
+  /* media */
   .media {
     border-radius: var(--radius); overflow: hidden; background: #DCE4E9;
     box-shadow: var(--shadow); border: 1px solid var(--line); position: relative;
   }
   .media video, .media img { width: 100%; height: 100%; object-fit: cover; }
-  .media .cap {
-    position: absolute; left: 12px; bottom: 12px;
-    background: rgba(18, 38, 58, .78); color: #fff; font-size: 13px; font-weight: 600;
-    padding: 5px 10px; border-radius: 8px;
-  }
   .r169 { aspect-ratio: 16 / 9; }
   .rapp { aspect-ratio: 1280 / 690; }
-
-  /* advantages strip */
-  .perks { padding: 8px 0 24px; }
-  .perks ul {
-    list-style: none; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
+  .zoomable { cursor: zoom-in; }
+  .zoomable .zoom {
+    position: absolute; right: 12px; top: 12px; width: 38px; height: 38px; border-radius: 10px;
+    background: rgba(18, 38, 58, .72); color: #fff; display: grid; place-items: center;
+    opacity: 0; transition: opacity .15s; pointer-events: none;
   }
+  .zoomable:hover .zoom, .zoomable:focus-visible .zoom { opacity: 1; }
+  .zoomable:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  @media (hover: none) { .zoomable .zoom { opacity: .85; } }
+
+  /* lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    background: rgba(9, 18, 28, .82); padding: 24px;
+    align-items: center; justify-content: center;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox video { width: min(1280px, 100%); max-height: calc(100vh - 96px); border-radius: 14px; box-shadow: 0 30px 90px rgba(0,0,0,.5); background: #000; }
+  .lightbox .close {
+    position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 12px; border: 0;
+    background: rgba(255,255,255,.14); color: #fff; cursor: pointer; display: grid; place-items: center;
+  }
+  .lightbox .close:hover { background: rgba(255,255,255,.26); }
+
+  /* perks */
+  .perks { padding: 8px 0 24px; }
+  .perks ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
   .perks li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
   .perks b { display: block; font-size: 16px; margin-bottom: 2px; }
   .perks span { color: var(--ink-soft); font-size: 14px; line-height: 1.45; display: block; }
-  .perks .ico { color: var(--teal); margin-bottom: 8px; }
+  .perks .ic { color: var(--teal); margin-bottom: 8px; }
 
   /* sections */
   section.mod { padding: 80px 0; }
   .eyebrow { color: var(--teal); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; margin: 0 0 10px; }
-  h2 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 14px; max-width: 22ch; }
-  .section-lead { color: var(--ink-soft); font-size: 18px; max-width: 62ch; margin: 0 0 36px; }
+  h2 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 14px; }
+  .section-lead { color: var(--ink-soft); font-size: 18px; margin: 0 0 40px; }
   .split { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: start; }
-  .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-  .facts li { padding-left: 18px; border-left: 3px solid var(--line); }
+  .stack { display: grid; gap: 16px; }
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+  .facts li { display: flex; gap: 14px; }
+  .facts .ico { width: 42px; height: 42px; border-radius: 12px; background: var(--sky); color: var(--teal); display: grid; place-items: center; flex-shrink: 0; }
   .facts b { display: block; font-size: 17px; margin-bottom: 2px; }
   .facts span { color: var(--ink-soft); font-size: 15.5px; }
-  .stack { display: grid; gap: 16px; }
   .alt { background: #EFECE5; }
 
   /* dark module */
   .night { background: var(--ink); color: #F5F2EB; }
   .night .eyebrow { color: var(--orange); }
   .night .section-lead, .night .facts span { color: var(--night-soft); }
-  .night .facts li { border-left-color: rgba(255,255,255,.18); }
+  .night .facts .ico { background: rgba(255,255,255,.08); color: var(--orange); }
   .night .media { border-color: rgba(255,255,255,.12); box-shadow: 0 24px 70px rgba(0,0,0,.35); background: #0b1622; }
-  .heroes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 40px; }
-  .hero-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 18px 20px; }
-  .hero-card b { display: block; font-size: 18px; margin-bottom: 4px; }
-  .hero-card span { color: var(--night-soft); font-size: 15px; }
-  .tabs { display: inline-flex; background: rgba(255,255,255,.08); padding: 5px; border-radius: 12px; gap: 4px; margin: 0 0 14px; }
+  .tabs { display: inline-flex; background: rgba(255,255,255,.08); padding: 5px; border-radius: 12px; gap: 4px; margin: 0 0 12px; }
   .tabs button { font: inherit; font-weight: 700; color: var(--night-soft); background: transparent; border: 0; padding: 9px 18px; border-radius: 9px; cursor: pointer; }
   .tabs button[aria-selected="true"] { background: #F5F2EB; color: var(--ink); }
-  .scene { aspect-ratio: 1600 / 808; }
+  .scene { aspect-ratio: 1220 / 792; }
+  .heroes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 48px; }
+  .hero-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; overflow: hidden; }
+  .hero-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .hero-card div { padding: 16px 18px 18px; }
+  .hero-card b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .hero-card span { color: var(--night-soft); font-size: 15px; }
 
   /* schools + download */
   .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .card .ico { width: 42px; height: 42px; border-radius: 12px; background: var(--sky); color: var(--teal); display: grid; place-items: center; margin-bottom: 14px; }
   .card h3 { margin: 0 0 6px; font-size: 19px; }
   .card p { margin: 0; color: var(--ink-soft); font-size: 15.5px; }
-  .download .wrap { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 56px 24px; text-align: center; }
+  .download .box { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 56px 24px; text-align: center; }
   .download h2 { margin-inline: auto; }
-  .download p { color: var(--ink-soft); max-width: 54ch; margin: 0 auto 24px; font-size: 18px; }
+  .download p { color: var(--ink-soft); max-width: 60ch; margin: 0 auto 28px; font-size: 18px; }
   .download .cta { justify-content: center; }
+  .download .dl-more { margin: 20px auto 0; color: var(--muted); font-size: 14.5px; }
+  .dl-more a { font-weight: 600; }
+
+  .to-top {
+    position: fixed; right: 20px; bottom: 20px; z-index: 30; width: 48px; height: 48px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); box-shadow: var(--shadow);
+    display: grid; place-items: center; cursor: pointer; opacity: 0; transform: translateY(10px);
+    transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+  .to-top:hover { color: var(--teal); }
 
   footer { padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 24px; }
 
   @media (min-width: 960px) {
-    .hero { padding: 80px 0 48px; }
-    .hero-grid { grid-template-columns: 5fr 7fr; gap: 52px; }
-    .split { grid-template-columns: 5fr 7fr; gap: 56px; }
-    .split.flip > .text { order: 2; }
+    .hero { padding: 72px 0 44px; }
+    .hero-grid { grid-template-columns: 5fr 6fr; gap: 56px; }
+    .split { grid-template-columns: 7fr 5fr; gap: 48px; }
   }
   @media (max-width: 1060px) {
     .menu-btn { display: inline-block; }
@@ -166,19 +198,58 @@
   @media (max-width: 560px) {
     .tabs button { padding: 8px 12px; }
     section.mod { padding: 60px 0; }
+    .lightbox { padding: 8px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M1 1l22 22M16.7 11.1A10.9 10.9 0 0 1 19 12.5M5 12.5a10.9 10.9 0 0 1 5.2-2.9M10.7 5.1A16 16 0 0 1 22.6 9M1.4 9a16 16 0 0 1 4.4-2.8M8.5 16a5 5 0 0 1 7 0M12 20h.01"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3 8.7 2.7a1 1 0 0 0-1.4 0L2.7 7.3a1 1 0 0 0 0 1.4l12.6 12.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4zM7.5 10.5l2-2M10.5 13.5l2-2M13.5 16.5l2-2"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 17h5zM16 7l5 10h-5z"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/><rect x="2" y="9" width="3" height="6" rx="1"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.5"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M19 9h4M19 15h4M1 9h4M1 15h4"/></symbol>
+    <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2z"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="M9.06 11.9 17.1 3.86a2 2 0 1 1 2.83 2.83l-8.04 8.04"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v1M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.7 1.7-1.7h2A5.6 5.6 0 0 0 22 11c0-5-4.5-9-10-9z"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-send-tg" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+  </defs>
+</svg>
+
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="NerpaCad — на главную"><img src="img/logo.png" alt="">NerpaCad</a>
     <button class="menu-btn" aria-expanded="false" aria-controls="nav">Меню</button>
     <nav class="links" id="nav" aria-label="Разделы">
-      <a href="#program">3D-программирование</a>
       <a href="#modeling">3D-моделирование</a>
+      <a href="#program">Программирование</a>
       <a href="#robotics">Робототехника</a>
       <a href="#circuits">Схемотехника</a>
       <a class="nav-dl" href="#download">Скачать</a>
@@ -188,19 +259,19 @@
 
 <main id="top">
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <span class="badge">Первая версия 0.2 скоро</span>
-        <h1>Создай 3D&#8209;мультфильм и <em>запрограммируй его героев</em></h1>
-        <p class="lead">Построй мир, смоделируй детали и оживи всё блоками, как в Scratch. Плюс робототехника и схемы с Arduino — в одной бесплатной программе.</p>
-        <div class="cta">
-          <a class="btn btn-primary" href="#download">Скачать бесплатно</a>
-          <a class="btn btn-ghost" href="#program">Что умеет</a>
+    <div class="wrap">
+      <span class="badge">Версия 0.3.2 — уже можно скачать</span>
+      <h1>От идеи до робота: <em>проектируйте, программируйте и создавайте</em></h1>
+      <div class="hero-grid">
+        <div>
+          <p class="lead">Полноценный CAD, симуляция робототехники и алгоритмического поведения исполнителей, симулятор Arduino. Универсальная система изучения робототехники.</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#download">Скачать бесплатно</a>
+            <a class="btn btn-ghost" href="#modeling">Возможности</a>
+          </div>
+          <p class="os">Windows и Linux · русский, English, 中文</p>
         </div>
-        <p class="os">Windows и Linux · русский, English, 中文</p>
-      </div>
-      <div class="media r169">
-        <video data-src="video/hero-followcam.mp4" poster="video/hero-followcam.webp" muted loop playsinline preload="none" aria-label="Камера летит за роботом, который едет по линии через рампы и мосты"></video>
+        <div class="collage"><img src="img/collage.webp" width="1080" height="1080" alt="Коллаж: шестерёнки, герои NerpaCad на сцене, схема с Arduino и робот на трассе"></div>
       </div>
     </div>
   </section>
@@ -208,76 +279,69 @@
   <section class="perks" aria-label="Коротко о главном">
     <div class="wrap">
       <ul>
-        <li><div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div><b>Бесплатно навсегда</b><span>Без подписок и рекламы, открытый код</span></li>
-        <li><div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l22 22M16.7 11.1A10.9 10.9 0 0 1 19 12.5M5 12.5a10.9 10.9 0 0 1 5.2-2.9M10.7 5.1A16 16 0 0 1 22.6 9M1.4 9a16 16 0 0 1 4.4-2.8M8.5 16a5 5 0 0 1 7 0M12 20h.01"/></svg></div><b>Без интернета</b><span>Ни аккаунтов, ни облака — проекты в обычных файлах</span></li>
-        <li><div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><b>Для школьных ПК</b><span>Качество графики само снижается, если компьютер не успевает</span></li>
-        <li><div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></div><b>Автосохранение</b><span>Раз в минуту — работа не пропадёт</span></li>
-        <li><div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div><b>Три языка</b><span>Русский, английский, китайский</span></li>
-        <li><div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></div><b>Без прав администратора</b><span>Ставится на Windows без системного администратора</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><b>Бесплатно навсегда</b><span>Без подписок и рекламы, открытый код</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-offline"/></svg><b>Без интернета</b><span>Ни аккаунтов, ни облака — проекты в обычных файлах</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg><b>Для школьных ПК</b><span>Автоматическая оптимизация графики на слабых компьютерах</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><b>Автосохранение</b><span>Раз в минуту — работа не пропадёт</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><b>Три языка</b><span>Русский, английский, китайский</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg><b>Без прав администратора</b><span>Ставится на Windows без системного администратора</span></li>
       </ul>
-    </div>
-  </section>
-
-  <section class="mod night" id="program">
-    <div class="wrap">
-      <p class="eyebrow">3D-программирование</p>
-      <h2>Герои слушаются твоих блоков</h2>
-      <p class="section-lead">Как спрайты в Scratch, только в объёмном мире. У каждого героя свои способности и свои блоки: чего герой не умеет, того блока у него нет.</p>
-      <div class="split">
-        <ul class="facts text">
-          <li><b>Разговоры и звуки</b><span>Облачка с репликами, свои голоса у каждого героя, ноты и мелодии.</span></li>
-          <li><b>Сообщения между героями</b><span>«Робот доехал — нерпа прыгнула — голубь взлетел»: из этого и складывается история.</span></li>
-          <li><b>Герои знают, где стоят</b><span>Трава, песок, дорога или вода под ногами — можно научить нерпу ходить только по дороге.</span></li>
-          <li><b>Получается игра</b><span>События «когда нажата клавиша» и «когда щёлкнули по мне».</span></li>
-          <li><b>Как в кино</b><span>Камера следит за героем, тени, небо, светятся фонари. Кнопка «Видео» записывает ролик, «Снимок» — картинку.</span></li>
-        </ul>
-        <div class="stack">
-          <div class="media r169">
-            <video data-src="video/seal-sunset.mp4" poster="video/seal-sunset.webp" muted loop playsinline preload="none" aria-label="Нерпа ползёт по дорожке, день сменяется ночью и закатом"></video>
-          </div>
-          <div>
-            <div class="tabs" role="tablist" aria-label="Время суток">
-              <button role="tab" aria-selected="true" data-src="img/scene-day.webp" data-alt="Поле днём">День</button>
-              <button role="tab" aria-selected="false" data-src="img/scene-evening.webp" data-alt="Поле вечером, тёплый свет">Вечер</button>
-              <button role="tab" aria-selected="false" data-src="img/scene-night.webp" data-alt="Поле ночью, светятся фонари">Ночь</button>
-            </div>
-            <div class="media scene"><img id="scene" src="img/scene-day.webp" width="1600" height="808" loading="lazy" alt="Поле днём"></div>
-          </div>
-        </div>
-      </div>
-      <div class="heroes">
-        <div class="hero-card"><b>Нерпа</b><span>Ползает по суше и вдвое быстрее плавает в воде.</span></div>
-        <div class="hero-card"><b>Гепард Читик</b><span>Бегает, запрыгивает на уступы и пролезает под мостом.</span></div>
-        <div class="hero-card"><b>Голубь Геннадий</b><span>Взлетает, летает и садится даже на дерево.</span></div>
-        <div class="hero-card"><b>Робот</b><span>Едет по линии и видит мир только своими датчиками.</span></div>
-      </div>
     </div>
   </section>
 
   <section class="mod" id="modeling">
     <div class="wrap">
       <p class="eyebrow">3D-моделирование</p>
-      <h2>Детали для 3D-печати — от шестерёнки до храма</h2>
-      <p class="section-lead">Просто, как в TinkerCad: перетащи фигуру, сделай отверстие, сгруппируй. И много того, чего в TinkerCad нет.</p>
-      <div class="split flip">
-        <ul class="facts text">
-          <li><b>Готовые механизмы</b><span>Шестерёнки, которые сцепляются; винты и гайки с резьбой по ISO; пружины, колёса, петли. Размеры — числами, зазор уже заложен.</span></li>
-          <li><b>Эскизы как во взрослом CAD</b><span>Линии, дуги, кривые, размеры и привязки. Полностью определённый эскиз становится зелёным.</span></li>
-          <li><b>Выдавливание и вращение</b><span>Из контура — деталь или, как на токарном станке, ваза и шахматная фигура.</span></li>
-          <li><b>Симметрия</b><span>Включил — и всё, что делаешь с фигурой, повторяется зеркально.</span></li>
-          <li><b>Экспорт</b><span>STL и OBJ — в слайсер 3D-принтера, DXF и SVG — для лазерной резки.</span></li>
-          <li><b>«В симулятор»</b><span>Одна кнопка — и деталь стоит на поле: падает, её толкает робот, видит датчик.</span></li>
-        </ul>
+      <h2>3D-моделирование без границ</h2>
+      <p class="section-lead">Создавайте игрушки, механизмы или архитектуру — для печати на 3D-принтере или тестирования в симуляторе. Привычный интуитивный интерфейс с возможностями настоящего CAD.</p>
+      <div class="split">
         <div class="stack">
-          <div class="media rapp">
-            <video data-src="video/temple-timelapse.mp4" poster="video/temple-timelapse.webp" muted loop playsinline preload="none" aria-label="Ускоренная съёмка: в программе строится храм с колоннами, крышей, лестницей и вазами"></video>
-            <span class="cap">Ускорено в 12 раз</span>
-          </div>
-          <div class="media rapp">
-            <video data-src="video/symmetry.mp4" poster="video/symmetry.webp" muted loop playsinline preload="none" aria-label="Режим симметрии: кубики складываются в кольцо и узорную решётку"></video>
-            <span class="cap">Режим симметрии</span>
+          <div class="media rapp"><video data-src="video/temple-timelapse.mp4" poster="video/temple-timelapse.webp" muted loop playsinline preload="none" aria-label="Ускоренная съёмка: в программе строится храм с колоннами, крышей, лестницей и вазами"></video></div>
+          <div class="media r169"><video data-src="video/sketch-revolve.mp4" poster="video/sketch-revolve.webp" muted loop playsinline preload="none" aria-label="В эскизе рисуется контур вазы, вращением получается ваза, она ставится у входа в храм"></video></div>
+          <div class="media rapp"><video data-src="video/symmetry.mp4" poster="video/symmetry.webp" muted loop playsinline preload="none" aria-label="Режим симметрии: кубики складываются в кольцо и узорную решётку"></video></div>
+        </div>
+        <ul class="facts">
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></span><div><b>Готовые механизмы</b><span>Шестерёнки, винты, гайки, колёса и пружины. Всё уже подогнано друг под друга (зазоры и резьба учтены) — достаточно задать нужные размеры числами.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg></span><div><b>Профессиональные эскизы</b><span>Линии, дуги и кривые. Точные размеры и привязки — как в настоящем «взрослом» CAD.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg></span><div><b>Выдавливание и вращение</b><span>Превращение плоского контура в объёмную деталь. Выдавливание фигур или «вытачивание» вращением, как на токарном станке, — идеально для ваз, шахмат и колёс.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-mirror"/></svg></span><div><b>Умная симметрия</b><span>Постройте одну половину объекта, и система зеркально отразит все изменения. Наглядно демонстрирует принципы симметрии и экономит время.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-export"/></svg></span><div><b>Экспорт под любые задачи</b><span>STL и OBJ — для 3D-печати. DXF и SVG — для лазерной резки. Скачивание готовых файлов для воплощения в реальность.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><div><b>Использование в проектах</b><span>Одна кнопка — и деталь на виртуальном поле. Придумайте ей применение: используйте в анимации, добавляйте в сцены с героями и роботом.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="mod night" id="program">
+    <div class="wrap">
+      <p class="eyebrow">Визуальное программирование</p>
+      <h2>3D-мир: программирование героев блоками</h2>
+      <p class="section-lead">Визуальное программирование в полноценном 3D-пространстве. У каждого персонажа свой уникальный набор действий — от плавания до полётов.</p>
+      <div class="split">
+        <div class="stack">
+          <div class="media r169"><video data-src="video/race.mp4" poster="video/race.webp" muted loop playsinline preload="none" aria-label="Гонка: гепард Читик бежит по мосту и площадкам, рядом нерпа и голубь, в углу его программа из блоков"></video></div>
+          <div>
+            <div class="tabs" role="tablist" aria-label="Время суток">
+              <button role="tab" aria-selected="true" data-src="img/day.webp" data-alt="Сцена днём">День</button>
+              <button role="tab" aria-selected="false" data-src="img/evening.webp" data-alt="Сцена вечером, тёплый свет и фонари">Вечер</button>
+              <button role="tab" aria-selected="false" data-src="img/night.webp" data-alt="Сцена ночью, звёзды и светящиеся фонари">Ночь</button>
+            </div>
+            <div class="media scene"><img id="scene" src="img/day.webp" width="1219" height="791" loading="lazy" alt="Сцена днём"></div>
           </div>
         </div>
+        <ul class="facts">
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><div><b>Диалоги и звуки</b><span>Облачка с репликами, уникальные голоса для каждого героя, фоновые мелодии и звуковые эффекты.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span><div><b>События и взаимодействие</b><span>«Робот доехал — нерпа прыгнула — голубь взлетел»: выстраиваем логические цепочки между разными персонажами.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><div><b>Анализ окружения</b><span>Герои «чувствуют» поверхность под ногами (трава, песок, вода, дорога). Например, можно запрограммировать нерпу, которая ходит только по дороге.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-game"/></svg></span><div><b>Интерактивность и управление</b><span>Обработка событий «Когда нажата клавиша» и «Когда щёлкнули по мне» позволяет создавать интерактивные игры.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg></span><div><b>Кинематографичные эффекты и запись</b><span>Камера плавно следит за героем. Динамические тени, небо и свечение фонарей помогут создать нужную атмосферу для вашего проекта. Готовый проект можно сохранить как «Видео» (ролик) или «Снимок» (картинку).</span></div></li>
+        </ul>
+      </div>
+      <div class="heroes">
+        <div class="hero-card"><img src="img/hero-seal.webp" width="330" height="291" loading="lazy" alt="Нерпа"><div><b>Нерпа</b><span>Плавает в воде и ползает по суше. Отлично подходит для изучения основ движения в разных условиях.</span></div></div>
+        <div class="hero-card"><img src="img/hero-cheetah.webp" width="301" height="278" loading="lazy" alt="Гепард Читик"><div><b>Гепард Читик</b><span>Может бегать с разной скоростью, запрыгивает на уступы и умеет пролезать под низкими мостами.</span></div></div>
+        <div class="hero-card"><img src="img/hero-pigeon.webp" width="444" height="404" loading="lazy" alt="Голубь Геннадий"><div><b>Голубь Геннадий</b><span>Полноценный 3D-полёт: взлетает, летит в любую точку и может приземлиться даже на верхушку дерева.</span></div></div>
+        <div class="hero-card"><img src="img/hero-robot.webp" width="475" height="347" loading="lazy" alt="Робот NerpaBot"><div><b>Робот</b><span>Программируемый агент: ездит по линиям, располагает арсеналом датчиков и подчиняется собранной программе.</span></div></div>
       </div>
     </div>
   </section>
@@ -285,25 +349,20 @@
   <section class="mod alt" id="robotics">
     <div class="wrap">
       <p class="eyebrow">Робототехника</p>
-      <h2>Собери робота и трассу для него</h2>
-      <p class="section-lead">Виртуальный полигон для соревнований: к заезду по линии можно готовиться дома, даже без набора.</p>
+      <h2>Создавайте роботов и трассы любой сложности</h2>
+      <p class="section-lead">Идеальная среда для подготовки к соревнованиям и изучения робототехники. Настройте рельеф, подключите датчики и проверьте логику робота — даже без физического набора.</p>
       <div class="split">
-        <ul class="facts text">
-          <li><b>Робот и датчики</b><span>Датчик линии, дальномер, датчик касания, датчик света и фонарик — каждый ведёт себя как настоящий.</span></li>
-          <li><b>Трасса и рельеф</b><span>Тайлы с линией, площадки, рампы и мосты ярусами. Робот заезжает на рампу и может упасть с края.</span></li>
-          <li><b>Местность кистью</b><span>Трава, песок, камень, дорога, вода, деревья. Датчик линии видит покрытия разной яркостью.</span></li>
-          <li><b>Свет и физика</b><span>Лампы со своими программами; предметы падают и сталкиваются, робот их толкает.</span></li>
-          <li><b>Свои роботы</b><span>Моды добавляют другие модели роботов — без программирования.</span></li>
-        </ul>
         <div class="stack">
-          <div class="media rapp">
-            <video data-src="video/robotics-evening.mp4" poster="video/robotics-evening.webp" muted loop playsinline preload="none" aria-label="Вечер, робот едет по линии через рампы и мосты, горят фонари"></video>
-          </div>
-          <div class="media rapp">
-            <video data-src="video/landscape-timelapse.mp4" poster="video/landscape-timelapse.webp" muted loop playsinline preload="none" aria-label="Местность рисуется кистью: трава, вода, дорога, деревья"></video>
-            <span class="cap">Местность кистью</span>
-          </div>
+          <div class="media r169"><video data-src="video/robotics-code.mp4" poster="video/robotics-code.webp" muted loop playsinline preload="none" aria-label="Вечер, робот едет по линии через рампы и мосты; в углу его программа из блоков"></video></div>
+          <div class="media rapp"><video data-src="video/landscape-timelapse.mp4" poster="video/landscape-timelapse.webp" muted loop playsinline preload="none" aria-label="Местность рисуется кистью: трава, вода, дорога, деревья"></video></div>
         </div>
+        <ul class="facts">
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-cpu"/></svg></span><div><b>Робот и датчики</b><span>Виртуальный робот оснащён аналогами реальных датчиков: линии, расстояния, света и касания. Позволяет отрабатывать алгоритмы поведения.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-mountain"/></svg></span><div><b>Трасса и рельеф</b><span>Полноценный редактор уровней. Стройте многоярусные трассы с рампами и мостами, проверяя, как робот справляется с перепадами высот.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-brush"/></svg></span><div><b>Ландшафт и покрытия</b><span>Настраивайте условия среды: вода, песок, трава или асфальт. Датчики честно реагируют на разные поверхности, усложняя задачи.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg></span><div><b>Свет и физика</b><span>Настраивайте освещение (влияет на датчики) и честную физику столкновений. Робот может толкать предметы, падать с краёв и заезжать на наклонные поверхности.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></span><div><b>Свои 3D-модели роботов</b><span>Программа поддерживает моды. Загружайте собственные модели, задавайте их размеры и подключайте датчики без написания кода.</span></div></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -311,19 +370,20 @@
   <section class="mod" id="circuits">
     <div class="wrap">
       <p class="eyebrow">Схемотехника</p>
-      <h2>Arduino до пайки</h2>
-      <p class="section-lead">Собери схему на макетной плате, запрограммируй блоками и посмотри, как она работает. Ничего не сгорит по-настоящему.</p>
-      <div class="split flip">
-        <ul class="facts text">
-          <li><b>Детали</b><span>Arduino Uno, макетная плата, резисторы с цветными полосками, светодиоды, потенциометр, сервопривод.</span></li>
-          <li><b>Честная электрика</b><span>Расчёт по законам Ома и Кирхгофа: светодиод без резистора перегорит, а программа подскажет, где замыкание.</span></li>
-          <li><b>Настоящий код</b><span>Блоки сразу превращаются в C++ для Arduino IDE — можно залить в настоящую плату.</span></li>
-          <li><b>Монитор порта</b><span>Видно, что выводит программа, а ручку потенциометра можно крутить мышью.</span></li>
-        </ul>
-        <div class="media rapp">
-          <video data-src="video/circuits.mp4" poster="video/circuits.webp" muted loop playsinline preload="none" aria-label="Схема собирается на макетной плате с Arduino, программа из блоков зажигает светодиод"></video>
-          <span class="cap">Ускорено в 4 раза</span>
+      <h2>Виртуальная схемотехника и Arduino</h2>
+      <p class="section-lead">Создавайте электрические цепи на виртуальной макетной плате, программируйте их блоками и наблюдайте за работой. Безопасная среда для экспериментов, где ничего не сгорит по-настоящему.</p>
+      <div class="split">
+        <div class="stack">
+          <div class="media rapp"><video data-src="video/circuits.mp4" poster="video/circuits.webp" muted loop playsinline preload="none" aria-label="Схема собирается на макетной плате с Arduino, программа из блоков зажигает светодиод"></video></div>
+          <div class="media r169"><video data-src="video/circuits-3d.mp4" poster="video/circuits-3d.webp" muted loop playsinline preload="none" aria-label="3D-вид схемы: Arduino, кнопка, мотор и батарейка 9 В на столе, мотор крутится"></video></div>
         </div>
+        <ul class="facts">
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-cpu"/></svg></span><div><b>Библиотека компонентов</b><span>Arduino Uno, макетные платы, резисторы, светодиоды, датчики, сервоприводы и экраны. Всё как в реальном наборе.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span><div><b>Честная физика процесса</b><span>Симуляция рассчитывает цепи по законам Ома и Кирхгофа. Светодиод перегорит при перегрузке, а программа подскажет, где произошло короткое замыкание.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span><div><b>Генерация кода C++</b><span>Визуальные блоки автоматически преобразуются в готовый скетч для Arduino IDE. Его можно скопировать и залить на реальную плату.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg></span><div><b>Интерактивный запуск</b><span>Во время симуляции можно крутить ручки потенциометров, нажимать кнопки и следить за выводом данных в мониторе порта в реальном времени.</span></div></li>
+          <li><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-cube"/></svg></span><div><b>3D-режим</b><span>Переключайтесь между плоской схемой и объёмным 3D-видом стола. В 3D-режиме можно включать лампы и смотреть, как свет падает на фоторезистор.</span></div></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -331,23 +391,28 @@
   <section class="mod alt" id="schools">
     <div class="wrap">
       <p class="eyebrow">Для школ и кружков</p>
-      <h2>Сделано для урока</h2>
-      <p class="section-lead">Регистрация не нужна — только установщик. Всё остальное уже внутри.</p>
+      <h2>Готовый инструмент для учителя</h2>
+      <p class="section-lead">Никаких аккаунтов и облаков. Просто скачайте программу — все инструменты уже внутри.</p>
       <div class="grid3">
-        <div class="card"><h3>Примеры проектов</h3><p>Готовые сцены и схемы, с которых удобно начать занятие.</p></div>
-        <div class="card"><h3>Четыре темы оформления</h3><p>Под проектор, под тёмный класс и под вкус ученика.</p></div>
-        <div class="card"><h3>Одна программа на весь курс</h3><p>От первой детали до робота, который сам проходит трассу, — без переходов между сервисами.</p></div>
+        <div class="card"><div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></div><h3>Методическая база в комплекте</h3><p>Готовые демо-сцены и схемы. Идеально подходят для первого урока.</p></div>
+        <div class="card"><div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg></div><h3>Четыре темы на любой вкус</h3><p>От неонового «Киберпанка», который точно оценят ученики, до спокойных палитр для комфортной работы под проектором. Тема меняет и интерфейс, и 3D-сцену.</p></div>
+        <div class="card"><div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg></div><h3>Всё в одном окне: от детали до робота</h3><p>Не нужно переключаться между разными сайтами и сервисами. Моделирование, программирование и электроника объединены в единую экосистему.</p></div>
       </div>
     </div>
   </section>
 
   <section class="mod download" id="download">
     <div class="wrap">
-      <h2>Первая публичная версия уже на подходе</h2>
-      <p>Скоро здесь появятся установщики для Windows и Linux (.deb и AppImage). Программа бесплатная и останется такой.</p>
-      <div class="cta">
-        <a class="btn btn-primary" aria-disabled="true" role="link">Скачать — скоро</a>
-        <a class="btn btn-ghost" href="#top">Наверх</a>
+      <div class="box">
+        <h2>Первая версия уже доступна</h2>
+        <p>Скачивайте текущую версию — всё необходимое для уроков уже внутри. Программа полностью бесплатна. Мы активно развиваем проект: в обновлениях новые детали, датчики и функции.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://github.com/nerpacad/nerpacad/releases/latest/download/NerpaCad-0.3.2-win-x64.exe">
+            <svg class="ic" aria-hidden="true"><use href="#i-export"/></svg>Скачать для Windows</a>
+          <a class="btn btn-ghost" href="TELEGRAM_LINK" target="_blank" rel="noopener">
+            <svg class="ic" aria-hidden="true"><use href="#i-send-tg"/></svg>Присоединяйтесь к сообществу</a>
+        </div>
+        <p class="dl-more">Linux: <a href="https://github.com/nerpacad/nerpacad/releases/latest/download/NerpaCad-0.3.2-linux-x86_64.AppImage">AppImage</a> · <a href="https://github.com/nerpacad/nerpacad/releases/latest/download/NerpaCad-0.3.2-linux-amd64.deb">.deb</a> · <a href="https://github.com/nerpacad/nerpacad/releases/latest">все версии и контрольные суммы</a></p>
       </div>
     </div>
   </section>
@@ -355,10 +420,17 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 NerpaCad · лицензия GPL-3.0</span>
+    <span>© 2026 NerpaCad · лицензия GPL-3.0 · <a href="https://github.com/nerpacad/nerpacad">исходный код</a></span>
     <span>Авторы моделей и звуков указаны в окне «О программе»</span>
   </div>
 </footer>
+
+<button class="to-top" aria-label="Наверх"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
+
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="Видео крупно">
+  <button class="close" aria-label="Закрыть"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <video muted loop playsinline controls></video>
+</div>
 
 <script>
   (function () {
@@ -368,8 +440,7 @@
     tabs.forEach(function (b) {
       b.addEventListener('click', function () {
         tabs.forEach(function (t) { t.setAttribute('aria-selected', t === b ? 'true' : 'false'); });
-        img.src = b.dataset.src;
-        img.alt = b.dataset.alt;
+        img.src = b.dataset.src; img.alt = b.dataset.alt;
       });
     });
 
@@ -384,12 +455,48 @@
       if (e.target.tagName === 'A') { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
     });
 
+    // scroll-to-top arrow
+    var up = document.querySelector('.to-top');
+    function onScroll() { up.classList.toggle('show', window.scrollY > 700); }
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    up.addEventListener('click', function () { window.scrollTo({ top: 0 }); });
+
+    // lightbox: any section video opens bigger in a centred window
+    var box = document.querySelector('.lightbox');
+    var big = box.querySelector('video');
+    var lastFocus = null;
+    function openBox(v) {
+      lastFocus = v.parentNode;
+      big.poster = v.poster; big.src = v.dataset.src;
+      box.classList.add('open'); document.body.style.overflow = 'hidden';
+      var p = big.play(); if (p && p.catch) { p.catch(function () {}); }
+      box.querySelector('.close').focus();
+    }
+    function closeBox() {
+      big.pause(); big.removeAttribute('src'); big.load();
+      box.classList.remove('open'); document.body.style.overflow = '';
+      if (lastFocus) { lastFocus.focus(); }
+    }
+    box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('.close')) { closeBox(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('open')) { closeBox(); } });
+
+    var vids = document.querySelectorAll('.media video[data-src]');
+    vids.forEach(function (v) {
+      var m = v.parentNode;
+      m.classList.add('zoomable'); m.tabIndex = 0; m.setAttribute('role', 'button');
+      m.setAttribute('aria-label', 'Открыть крупнее: ' + (v.getAttribute('aria-label') || 'видео'));
+      var z = document.createElement('span'); z.className = 'zoom';
+      z.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>';
+      m.appendChild(z);
+      m.addEventListener('click', function () { openBox(v); });
+      m.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBox(v); } });
+    });
+
     // videos: load when near the screen, play only while visible
-    var vids = document.querySelectorAll('video[data-src]');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function load(v) { if (!v.src) { v.src = v.dataset.src; } }
     if (still || !('IntersectionObserver' in window)) {
-      vids.forEach(function (v) { v.controls = true; v.preload = 'metadata'; load(v); });
+      vids.forEach(function (v) { v.preload = 'metadata'; load(v); });
       return;
     }
     var io = new IntersectionObserver(function (entries) {
