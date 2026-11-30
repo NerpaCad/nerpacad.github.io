@@ -57,6 +57,14 @@
   nav.links a { color: var(--ink-soft); text-decoration: none; font-weight: 600; font-size: 15px; white-space: nowrap; }
   nav.links a:hover { color: var(--teal); }
   nav.links a.nav-dl { background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 10px; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .support-btn {
+    display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 15px;
+    background: var(--orange); color: #3A1F00; border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; white-space: nowrap;
+  }
+  .support-btn:hover { background: #F0A852; }
+  .support-btn .ic { width: 18px; height: 18px; }
+  .support-btn .short { display: none; }
   .menu-btn { display: none; font: inherit; font-weight: 700; background: none; border: 2px solid var(--ink); color: var(--ink); border-radius: 10px; padding: 7px 14px; cursor: pointer; }
 
   /* hero */
@@ -188,7 +196,33 @@
     .hero-grid { grid-template-columns: 5fr 6fr; gap: 56px; }
     .split { grid-template-columns: 7fr 5fr; gap: 48px; }
   }
-  @media (max-width: 1060px) {
+  /* donate dialog */
+  dialog.donate {
+    width: min(560px, calc(100% - 32px)); border: 0; border-radius: 20px; padding: 32px 28px 24px;
+    background: var(--card); color: var(--ink); box-shadow: 0 30px 90px rgba(9, 18, 28, .35);
+  }
+  dialog.donate::backdrop { background: rgba(9, 18, 28, .6); }
+  .donate h2 { font-size: 26px; margin: 0 0 10px; padding-right: 36px; }
+  .donate p.intro { color: var(--ink-soft); font-size: 16.5px; margin: 0 0 22px; }
+  .donate .close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 10px; border: 0; background: var(--sky); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .donate .close:hover { background: #DCE6EC; }
+  .amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .amounts a {
+    display: block; text-decoration: none; color: var(--ink); background: var(--paper);
+    border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px;
+  }
+  .amounts a:hover, .amounts a:focus-visible { border-color: var(--orange); background: #FFF6EB; outline: none; }
+  .amounts b { display: block; font-size: 20px; }
+  .amounts span { display: block; color: var(--ink-soft); font-size: 14px; margin-top: 2px; }
+  .donate .fine { color: var(--muted); font-size: 12.5px; margin: 18px 0 0; text-align: center; }
+  @media (max-width: 480px) {
+    .amounts { grid-template-columns: 1fr; }
+    .support-btn .full { display: none; }
+    .support-btn .short { display: inline; }
+    .brand span { display: none; }
+  }
+
+  @media (max-width: 1180px) {
     .menu-btn { display: inline-block; }
     nav.links { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line); padding: 8px 16px 16px; }
     nav.links.open { display: flex; }
@@ -237,6 +271,7 @@
     <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.7 1.7-1.7h2A5.6 5.6 0 0 0 22 11c0-5-4.5-9-10-9z"/></symbol>
     <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
     <symbol id="i-send-tg" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
@@ -245,8 +280,7 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="NerpaCad — на главную"><img src="img/logo.png" alt="">NerpaCad</a>
-    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Меню</button>
+    <a class="brand" href="#top" aria-label="NerpaCad — на главную"><img src="img/logo.png" alt=""><span>NerpaCad</span></a>
     <nav class="links" id="nav" aria-label="Разделы">
       <a href="#modeling">3D-моделирование</a>
       <a href="#program">Программирование</a>
@@ -254,6 +288,10 @@
       <a href="#circuits">Схемотехника</a>
       <a class="nav-dl" href="#download">Скачать</a>
     </nav>
+    <div class="top-actions">
+      <button class="support-btn" type="button" data-donate><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span class="full">Поддержать проект</span><span class="short">Поддержать</span></button>
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav">Меню</button>
+    </div>
   </div>
 </header>
 
@@ -409,7 +447,7 @@
         <div class="cta">
           <a class="btn btn-primary" href="https://github.com/nerpacad/nerpacad/releases/latest/download/NerpaCad-0.3.2-win-x64.exe">
             <svg class="ic" aria-hidden="true"><use href="#i-export"/></svg>Скачать для Windows</a>
-          <a class="btn btn-ghost" href="TELEGRAM_LINK" target="_blank" rel="noopener">
+          <a class="btn btn-ghost" href="https://t.me/NerpaCad" target="_blank" rel="noopener">
             <svg class="ic" aria-hidden="true"><use href="#i-send-tg"/></svg>Присоединяйтесь к сообществу</a>
         </div>
         <p class="dl-more">Linux: <a href="https://github.com/nerpacad/nerpacad/releases/latest/download/NerpaCad-0.3.2-linux-x86_64.AppImage">AppImage</a> · <a href="https://github.com/nerpacad/nerpacad/releases/latest/download/NerpaCad-0.3.2-linux-amd64.deb">.deb</a> · <a href="https://github.com/nerpacad/nerpacad/releases/latest">все версии и контрольные суммы</a></p>
@@ -426,6 +464,19 @@
 </footer>
 
 <button class="to-top" aria-label="Наверх"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
+
+<dialog class="donate" aria-labelledby="donate-title">
+  <button class="close" type="button" aria-label="Закрыть"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <h2 id="donate-title">Поддержать NerpaCad</h2>
+  <p class="intro">Спасибо, что пользуетесь NerpaCad! Проект открытый, бесплатный и развивается на энтузиазме. Любой донат помогает оплачивать инфраструктуру и находить время на обновления.</p>
+  <div class="amounts">
+    <a href="https://pay.cloudtips.ru/p/1bc073ce" target="_blank" rel="noopener"><b>200 ₽</b><span>На семечки Геннадию</span></a>
+    <a href="https://pay.cloudtips.ru/p/4becb608" target="_blank" rel="noopener"><b>500 ₽</b><span>На батарейки для Робота</span></a>
+    <a href="https://pay.cloudtips.ru/p/8eae50a8" target="_blank" rel="noopener"><b>1000 ₽</b><span>На рыбу для Нерпы</span></a>
+    <a href="https://pay.cloudtips.ru/p/be0d7ccc" target="_blank" rel="noopener"><b>Своя сумма</b><span>Любой комфортный вклад</span></a>
+  </div>
+  <p class="fine">Добровольное безвозмездное пожертвование на развитие проекта. Оплата без регистрации.</p>
+</dialog>
 
 <div class="lightbox" role="dialog" aria-modal="true" aria-label="Видео крупно">
   <button class="close" aria-label="Закрыть"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -453,6 +504,25 @@
     });
     nav.addEventListener('click', function (e) {
       if (e.target.tagName === 'A') { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+
+    // donate dialog: header button, and after an installer download starts
+    var donate = document.querySelector('dialog.donate');
+    function openDonate() {
+      if (donate.open) { return; }
+      if (donate.showModal) { donate.showModal(); } else { donate.setAttribute('open', ''); }
+    }
+    function closeDonate() { if (donate.close) { donate.close(); } else { donate.removeAttribute('open'); } }
+    document.querySelectorAll('[data-donate]').forEach(function (b) { b.addEventListener('click', openDonate); });
+    donate.querySelector('.close').addEventListener('click', closeDonate);
+    donate.addEventListener('click', function (e) {
+      if (e.target !== donate) { return; }
+      var r = donate.getBoundingClientRect();
+      var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) { closeDonate(); }
+    });
+    document.querySelectorAll('a[href*="/releases/latest/download/"]').forEach(function (a) {
+      a.addEventListener('click', function () { setTimeout(openDonate, 800); });
     });
 
     // scroll-to-top arrow
