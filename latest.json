@@ -1,9 +1,9 @@
 {
   "version": "0.3.3",
-  "download": "https://github.com/NerpaCad/NerpaCad/releases",
+  "download": "https://github.com/NerpaCad/NerpaCad/releases/tag/v0.3.3",
   "notes": {
-    "ru": "Скручивание моделей, случайные числа в Blockly и уведомления об обновлениях",
-    "en": "Model twisting, random numbers in Blockly and update notifications",
-    "zh": "模型扭曲、Blockly 随机数和更新通知"
+    "ru": "Скручивание, случайные числа, общие программы, подложки и уведомления об обновлениях",
+    "en": "Twisting, random numbers, shared programs, reference images and update notifications",
+    "zh": "模型扭曲、随机数、共享程序、参考图片和更新通知"
   }
 }
